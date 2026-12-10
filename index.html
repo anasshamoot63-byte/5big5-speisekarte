@@ -65,6 +65,13 @@ details{margin-top:18px}summary{cursor:pointer;text-decoration:underline}details
 .rate{display:block;width:max-content;max-width:100%;margin:0 auto 12px;padding:8px 18px 6px;border:1px solid var(--gold);border-radius:99px;text-decoration:none;color:var(--bone);font:400 20px Bebas,sans-serif;letter-spacing:.5px}.rate b{color:var(--gold);font-weight:400}
 .deal{display:block;max-width:30rem;margin:0 auto 12px;padding:11px 16px 9px;border:2px solid var(--gold);border-radius:18px;text-align:center;text-decoration:none;color:var(--bone);font-size:14px;line-height:1.35}
 .deal b{display:block;font:400 30px/1.05 Bebas,sans-serif;color:var(--gold)}.deal u{text-decoration:none;display:inline-block;margin-top:5px;background:var(--gold);color:var(--oven);border-radius:99px;padding:4px 14px 2px;font:400 21px Bebas,sans-serif}
+/* drinks: cold bubbles instead of steam */
+.cold #steam i{width:9px;height:9px;filter:none;border:1px solid #fffc;background:#bfe6ff55}
+.cold #steam i:nth-child(even){width:6px;height:6px}
+.cold #fire{display:none}
+.dish img[src$="toum.webp"],.dish img[src$="mayo.webp"]{transform:scale(.55);transform-origin:bottom}
+.dish img[src$="muffin.webp"]{transform:scale(.85);transform-origin:bottom}
+.cold #disc{background:repeating-conic-gradient(#124a63 0 7.5deg,#0f3d53 7.5deg 15deg)}
 /* Menu builder */
 #tabs button.mk{border-color:var(--gold);color:var(--gold)}
 #tabs button.mk[aria-selected=true]{background:var(--gold);color:var(--oven)}
@@ -102,7 +109,7 @@ details{margin-top:18px}summary{cursor:pointer;text-decoration:underline}details
   <h1>5BIG5 Speisekarte</h1>
   <p>Burger &amp; Chicken, Ebertystraße 6, 10249 Berlin</p>
 </header>
-<a class="deal" href="tel:+493042018044"><b>−10 % bei Abholung</b>Direkt bei uns bestellen und selbst abholen. Nicht über Lieferplattformen.<br><u>Anrufen: 030 42018044</u></a>
+<a class="deal" href="tel:+493042018044"><b>Zum Abholen bestellen</b><u>Anrufen: 030 42018044</u></a>
 <a class="rate" href="https://search.google.com/local/writereview?placeid=ChIJIRm57SZPqEcRGMvm2ryOAMI" target="_blank" rel="noopener"><b>★★★★★</b> Bewerte uns auf Google</a>
 <nav id="tabs" role="tablist" aria-label="Kategorien"></nav>
 <div id="ring">
@@ -119,8 +126,8 @@ details{margin-top:18px}summary{cursor:pointer;text-decoration:underline}details
 <main>
   <ul id="list"></ul>
   <footer>
-    <p><b>Direkt bei uns abholen: 10 % Rabatt</b> (ohne Pfand). <a href="tel:+493042018044" style="color:var(--gold)">030 42018044</a></p>
-    <p style="margin-top:14px">Lieferung über Plattformen (dort gelten eigene Preise, ohne Rabatt):</p>
+    <p><b>Direkt bei uns abholen:</b> <a href="tel:+493042018044" style="color:var(--gold)">030 42018044</a></p>
+    <p style="margin-top:14px">Lieferung über Plattformen (dort gelten eigene Preise):</p>
     <p class="order">
       <a href="https://wolt.com/de/deu/berlin/restaurant/five-big-five">Wolt</a>
       <a href="https://www.lieferando.de/speisekarte/5-big-5-burger-more">Lieferando</a>
@@ -138,6 +145,14 @@ details{margin-top:18px}summary{cursor:pointer;text-decoration:underline}details
 <script>
 const I=DATA.items, byN=(k,a,b)=>I[k].filter(i=>i.n>=a&&i.n<=b);
 const euro=p=>(+p).toFixed(2).replace('.',',')+' €';
+// everything with a photo goes on the turntable: [name, image, price (Kasse), description]
+const KALT='Eiskalt · 0,33 l, zzgl. Pfand', LITER='1 Liter, zzgl. Pfand';
+const SIP=[['Coca-Cola','c-cola',2.5],['Coca-Cola Zero','k-coca_cola_zero',2.5],['Fanta','c-d_fanta',2.5],['Sprite','c-d_sprite',2.5],['Mezzo Mix','c-d_mezzo',2.5],
+  ['fritz-kola','c-d_fkola',2.5],['fritz-kola super zero','c-d_fzero',2.5],['fritz-kola Mischmasch','k-fritz_mischmasch',2.5],['fritz Zitrone','c-d_fzitrone',2.5],['fritz Orange','k-fritz_orange',2.5],['fritz Honigmelone','k-fritz_honigmelone',2.5],['fritz Ingwer-Limette','c-d_flimette',2.5],['fritz Apfel-Kirsch-Holunder','c-d_fapfel',2.5],['fritz Apfelschorle','k-fritz_apfelschorle',2.5],['fritz Rhabarberschorle','k-rhabarber',2.5],
+  ['Eistee Pfirsich','k-eistee',2.5],['Fuzetea','k-fuzetea',2.5],['Club-Mate','c-d_mate',2.6],['Multivitamin','k-multivitamin',2.6],['Capri Sonne','k-capri_sonne',1.5],['Wasser still','k-vio_still',2.6],['Wasser mit Kohlensäure','k-vio_medium',2.6],
+  ['Coca-Cola 1 l','k-coca_cola_1_0_l',3.5,LITER],['Fanta 1 l','k-fanta_1_0_l',3.5,LITER],['Sprite 1 l','k-sprite_1_0_l',3.5,LITER],['Mezzo Mix 1 l','k-mezzo_mix_1_0_l',3.5,LITER],
+  ['Schoko Muffin','k-muffin',3.5,'Dessert'],['Ketchup oder Mayo','k-mayo',.5,'Dip'],['Knoblauchsauce 100 ml','k-toum',1.5,'Dip']]
+  .map(([name,f,p,desc])=>({name,img:`img/${f}.webp`,prices:[p],desc:desc||KALT,al:''}));
 const CATS=[
   ['Burger',byN('menu-tv',0,8)],
   ['Chicken Burger',byN('menu-tv',9,14)],
@@ -146,7 +161,7 @@ const CATS=[
   ['Wraps',byN('veggie-tv',25,32)],
   ['Salate & Hot Dogs',byN('snack-tv',33,38)],
   ['Beilagen',byN('snack-tv',39,49)],
-  ['Getränke & Saucen',null],
+  ['Getränke & Saucen',SIP],
 ];
 // [group, [name, price]] - same as the register (Kasse)
 const EXTRA=[
@@ -157,7 +172,7 @@ const EXTRA=[
 ];
 const $=s=>document.querySelector(s), stage=$('#stage');
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let items=[],dishes=[],pos=0,goal=0,front=-1,drag=null,raf=0;
+let auto,items=[],dishes=[],pos=0,goal=0,front=-1,drag=null,raf=0;
 const n=()=>items.length, mod=i=>((i%n())+n())%n();
 
 function open(c){
@@ -166,13 +181,16 @@ function open(c){
   const list=$('#list'); items=CATS[c][1]||[];
   $('#ring').hidden=!items.length;
   dishes.forEach(d=>d.remove()); dishes=[]; front=-1;
-  if(!items.length){
+  clearInterval(auto);
+  const sip=items===SIP;
+  $('#ring').classList.toggle('cold',sip); $('#info').setAttribute('aria-live',sip?'off':'polite');
+  if(sip){
+    if(!still)auto=setInterval(()=>{if(!drag&&!$('#ring').hidden)turn(1)},2600);
     list.innerHTML=EXTRA.map(([h,r])=>`<h3>${h}</h3>`+r.map(([a,p])=>`<li><div class="row"><span class="nm">${a}</span><span class="p">${euro(p)}</span></div></li>`).join('')).join('')
       +'<li><div class="row">Getränke mit Koffein: Coca-Cola, fritz-kola, Club-Mate, Red Bull. Red Bull: erhöhter Koffeingehalt (32 mg/100 ml), für Kinder und Schwangere oder Stillende nicht empfohlen.</div></li>';
-    return;
   }
   dishes=items.map(it=>{const d=document.createElement('div');d.className='dish';d.innerHTML=`<img src="${it.img}" alt="">`;stage.append(d);return d});
-  list.innerHTML=items.map((it,i)=>`<li><button data-i="${i}"><span class="n">${it.n}</span><span class="nm">${it.name}</span><span class="p">${it.prices.length>1?'ab ':''}${euro(it.prices[0])}</span></button></li>`).join('');
+  if(!sip)list.innerHTML=items.map((it,i)=>`<li><button data-i="${i}"><span class="n">${it.n}</span><span class="nm">${it.name}</span><span class="p">${it.prices.length>1?'ab ':''}${euro(it.prices[0])}</span></button></li>`).join('');
   size(); pos=still?0:-2.5; goal=0; run();
 }
 let W=0,R=0;
@@ -182,20 +200,22 @@ function size(){
 }
 function draw(){
   if(!n())return;
-  const step=Math.PI*2/n();
+  const k=Math.min(n(),10), step=Math.PI*2/k;
   dishes.forEach((d,i)=>{
-    const a=(i-pos)*step, depth=(Math.cos(a)+1)/2;   // 1 = front, 0 = back
+    let off=mod(i-pos); if(off>n()/2)off-=n();
+    d.style.visibility=Math.abs(off)>k/2?'hidden':'';
+    const a=off*step, depth=(Math.cos(a)+1)/2;   // 1 = front, 0 = back
     const x=Math.sin(a)*R, y=(depth-1)*R*.8, sc=.26+.74*Math.pow(depth,5);
     d.style.transform=`translate3d(${x}px,${y}px,0) scale(${sc})`;
     d.style.zIndex=Math.round(depth*30)+1;
     d.style.opacity=.25+.75*depth;
   });
-  $('#disc').style.transform=`translateY(${-R*.22}px) rotateX(66deg) rotate(${-pos*360/n()}deg)`;
+  $('#disc').style.transform=`translateY(${-R*.22}px) rotateX(66deg) rotate(${-pos*360/k}deg)`;
   const f=mod(Math.round(pos)); if(f!==front){front=f;show()}
 }
 function show(){
   const it=items[front];
-  $('#info').innerHTML=`<h2><b>${it.n}.</b> ${it.name}</h2><p class="ds">${it.desc}</p>
+  $('#info').innerHTML=`<h2>${it.n?`<b>${it.n}.</b> `:''}${it.name}</h2><p class="ds">${it.desc}</p>
     <div class="tags">${it.prices.map((p,k)=>`<span class="tag">${it.units?`<small>${it.units[k]}</small>`:''}${euro(p)}</span>`).join('')}</div>
     ${MAINS.includes(it)?'<button class="make">Als Menü wählen</button>':''}
     <p class="al">${it.al?'Allergene: '+[...it.al].map(c=>DATA.allergens[c]).join(', '):''}${it.vg==='v'?' · vegan':''}</p>`;
@@ -211,7 +231,7 @@ const turn=d=>{goal=Math.round(goal)+d;run()};
 const to=i=>{let d=mod(i-Math.round(goal));if(d>n()/2)d-=n();turn(d)};
 $('#prev').onclick=()=>turn(-1); $('#next').onclick=()=>turn(1);
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft')turn(-1);if(e.key==='ArrowRight')turn(1)});
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('.arrow'))return;drag={x:e.clientX,p:pos,last:e.clientX,v:0};stage.setPointerCapture(e.pointerId);cancelAnimationFrame(raf)});
+stage.addEventListener('pointerdown',e=>{clearInterval(auto);if(e.target.closest('.arrow'))return;drag={x:e.clientX,p:pos,last:e.clientX,v:0};stage.setPointerCapture(e.pointerId);cancelAnimationFrame(raf)});
 stage.addEventListener('pointermove',e=>{if(!drag)return;drag.v=e.clientX-drag.last;drag.last=e.clientX;pos=drag.p-(e.clientX-drag.x)/(W*.7);draw()});
 const drop=()=>{if(!drag)return;goal=Math.round(pos-Math.max(-2,Math.min(2,drag.v/18)));drag=null;run()};
 stage.addEventListener('pointerup',drop); stage.addEventListener('pointercancel',drop);
@@ -256,7 +276,7 @@ function build(){
   const names=st.map(([key,,list])=>{const o=list[pick[key]];total+=o.add||0;return o.name+(o===meat&&two?` (${pick.g?'200 g':'100 g'})`:'')});
   pick.x.forEach(i=>{total+=EXTRAS[i][1];names.push('+ '+EXTRAS[i][0])});
   pick.o.forEach(i=>names.push(CHANGES[i]));
-  $('#sum').innerHTML=`<p>${names.join(', ')}<br><strong>Zeig das an der Kasse.</strong><br>Zum Abholen direkt bei uns: <strong>${euro(Math.round(total*90)/100)}</strong> (−10 %)</p><b>${euro(total)}</b>`;
+  $('#sum').innerHTML=`<p>${names.join(', ')}<br><strong>Zeig das an der Kasse.</strong></p><b>${euro(total)}</b>`;
 }
 $('#build').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
