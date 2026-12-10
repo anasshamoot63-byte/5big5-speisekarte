@@ -134,7 +134,7 @@ details{margin-top:18px}summary{cursor:pointer;text-decoration:underline}details
       <a href="https://www.ubereats.com/de/store/big-5-burger/aXDuQ0u6TZ2kyMAXUuE2uw">Uber Eats</a>
     </p>
     <p id="legend"></p>
-    <p>Preise im Restaurant, Flaschen und Dosen zzgl. Pfand. Fragen zu Allergenen beantwortet unser Team.</p>
+    <p>Preise im Restaurant, Flaschen und Dosen zzgl. Pfand (außer wo „inkl. Pfand“ steht). Fragen zu Allergenen beantwortet unser Team.</p>
     <details id="impressum"><summary>Impressum und Datenschutz</summary>
       <p><b>Impressum (Angaben gemäß § 5 DDG)</b><br>5 Big 5 Burger &amp; More<br>Vertreten durch: Mohammad Anas Shamot<br>Ebertystraße 6, 10249 Berlin<br>Telefon: <a href="tel:+493042018044">030 42018044</a><br>E-Mail: <a href="mailto:anasshamoot63@gmail.com">anasshamoot63@gmail.com</a><br>USt-IdNr.: DE 337352965</p>
       <p><b>Datenschutz</b><br>Diese Seite setzt keine Cookies, nutzt kein Tracking und hat keine Formulare. Sie wird über GitHub Pages (GitHub, Inc., USA) ausgeliefert; dabei verarbeitet GitHub technisch notwendige Daten wie Ihre IP-Adresse (Art. 6 Abs. 1 f DSGVO). Näheres in der Datenschutzerklärung von GitHub. Verantwortlich ist der oben genannte Betrieb.</p>
@@ -152,7 +152,7 @@ const SIP=[['Coca-Cola','c-cola',2.5],['Coca-Cola Zero','k-coca_cola_zero',2.5],
   ['Eistee Pfirsich','k-eistee',2.5],['Fuzetea','k-fuzetea',2.5],['Club-Mate','c-d_mate',2.6],['Multivitamin','k-multivitamin',2.6],['Capri Sonne','k-capri_sonne',1.5],['Wasser still','k-vio_still',2.6],['Wasser mit Kohlensäure','k-vio_medium',2.6],
   ['Coca-Cola 1 l','k-coca_cola_1_0_l',3.5,LITER],['Fanta 1 l','k-fanta_1_0_l',3.5,LITER],['Sprite 1 l','k-sprite_1_0_l',3.5,LITER],['Mezzo Mix 1 l','k-mezzo_mix_1_0_l',3.5,LITER],
   ['Schoko Muffin','k-muffin',3.5,'Dessert'],['Ketchup oder Mayo','k-mayo',.5,'Dip'],['Knoblauchsauce 100 ml','k-toum',1.5,'Dip']]
-  .map(([name,f,p,desc])=>({name,img:`img/${f}.webp`,prices:[p],desc:desc||KALT,al:''}));
+  .map(([name,f,p,desc])=>({name,img:`img/${f}.webp`,prices:[p],desc:desc||(/^(Coca|Fanta|Sprite|Mezzo|fritz)/.test(name)?KALT.replace('zzgl.','inkl.'):KALT),al:''}));
 const CATS=[
   ['Burger',byN('menu-tv',0,8)],
   ['Chicken Burger',byN('menu-tv',9,14)],
@@ -165,7 +165,7 @@ const CATS=[
 ];
 // [group, [name, price]] - same as the register (Kasse)
 const EXTRA=[
- ['Getränke 0,33 l',[['Coca-Cola, Coca-Cola Zero, Fanta, Sprite, Mezzo Mix',2.5],['fritz-kola und fritz-limo, Eistee, Fuzetea',2.5],['Club-Mate, Multivitamin',2.6],['Wasser still oder sprudelnd',2.6],['Capri Sonne',1.5],['Red Bull',2.9],['Ayran',2]]],
+ ['Getränke 0,33 l',[['Coca-Cola, Coca-Cola Zero, Fanta, Sprite, Mezzo Mix (inkl. Pfand)',2.5],['fritz-kola und fritz-limo (inkl. Pfand)',2.5],['Eistee, Fuzetea',2.5],['Club-Mate, Multivitamin',2.6],['Wasser still oder sprudelnd',2.6],['Capri Sonne',1.5],['Red Bull',2.9],['Ayran',2]]],
  ['1-Liter-Flaschen',[['Coca-Cola, Fanta, Sprite, Mezzo Mix',3.5]]],
  ['Dips & Saucen',[['Ketchup oder Mayo',.5],['Honig-Senf, Sour Cream oder Sweet Chili',1],['Knoblauchsauce 100 ml',1.5],['Knoblauchsauce 500 g',5],['Hummus 500 g',8]]],
  ['Dessert',[['Schoko Muffin',3.5]]],
