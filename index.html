@@ -94,6 +94,16 @@ details{margin-top:18px}summary{cursor:pointer;text-decoration:underline}details
 #find{display:flex;gap:8px;justify-content:center;padding:4px 16px 0}
 #find input{width:14rem;max-width:60vw;font:500 16px Barlow,sans-serif;color:var(--bone);background:var(--oven);border:1px solid var(--gold);border-radius:99px;padding:9px 16px;text-align:center}
 #find button{font:400 21px Bebas,sans-serif;background:var(--gold);color:var(--oven);border-radius:99px;padding:6px 18px 4px}
+.add{margin-top:6px;background:var(--gold);color:var(--oven);border-radius:99px;font:400 22px Bebas,sans-serif;padding:7px 18px 5px}
+#cartbtn{position:fixed;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:55;background:var(--red);border-radius:99px;padding:12px 20px 9px;font:400 23px Bebas,sans-serif;box-shadow:0 6px 20px #000b}
+dialog{margin:auto;width:min(94vw,30rem);max-height:90vh;overflow:auto;background:var(--oven);color:var(--bone);border:2px solid var(--gold);border-radius:20px;padding:18px}
+dialog::backdrop{background:#000c}dialog h2{font:400 32px Bebas,sans-serif}
+#cartlist{list-style:none}#cartlist li{display:flex;gap:8px;justify-content:space-between;border-top:1px solid #ffffff1c;padding:8px 0}#cartlist button{font-size:22px;padding:0 6px}
+#cartsum{font:400 30px Bebas,sans-serif;color:var(--gold);text-align:right;margin:6px 0 12px}
+#order input:not([type=radio]){display:block;width:100%;margin-top:10px;font:500 16px Barlow,sans-serif;color:var(--bone);background:var(--char);border:1px solid #ffffff3d;border-radius:12px;padding:11px 14px}
+#order input[hidden]{display:none!important}
+.send{display:block;width:100%;margin-top:14px;background:#25d366;color:#06240f;border-radius:99px;font:400 26px Bebas,sans-serif;padding:11px 0 8px}
+#cartclose{display:block;margin:12px auto 0;text-decoration:underline}
 /* flames and steam */
 #fire{position:absolute;left:0;bottom:0;width:100%;height:55%;-webkit-mask-image:linear-gradient(#0000,#000 55%);mask-image:linear-gradient(#0000,#000 55%);pointer-events:none;mix-blend-mode:screen}
 #steam{position:absolute;left:50%;top:calc(68% - var(--w)*1.12);width:calc(var(--w)*.7);height:calc(var(--w)*.7);margin-left:calc(var(--w)*-.35);z-index:35;pointer-events:none;transition:opacity .4s}
@@ -115,6 +125,17 @@ details{margin-top:18px}summary{cursor:pointer;text-decoration:underline}details
 </header>
 <a class="deal" href="tel:+493042018044"><b>Zum Abholen bestellen</b><u>Anrufen: 030 42018044</u></a>
 <a class="rate" href="https://search.google.com/local/writereview?placeid=ChIJIRm57SZPqEcRGMvm2ryOAMI" target="_blank" rel="noopener"><b>★★★★★</b> Bewerte uns auf Google</a>
+<button id="cartbtn" hidden></button>
+<dialog id="cart" aria-label="Deine Bestellung"><form id="order">
+  <h2>Deine Bestellung</h2><ul id="cartlist"></ul><p id="cartsum"></p>
+  <label><input type="radio" name="wo" value="Hier essen" checked> Hier essen</label> <label><input type="radio" name="wo" value="Zum Mitnehmen"> Zum Mitnehmen</label>
+  <input name="tisch" inputmode="numeric" maxlength="2" placeholder="Tischnummer (1–9)" aria-label="Tischnummer">
+  <input name="kunde" maxlength="40" placeholder="Dein Name" aria-label="Name" hidden>
+  <input name="note" maxlength="200" placeholder="Wunsch (z. B. Ayran, Sauce)" aria-label="Anmerkung">
+  <button class="send">Per WhatsApp senden</button>
+  <p class="al">WhatsApp öffnet sich mit deiner Bestellung, dort noch auf „Senden“ tippen. Bezahlt wird an der Kasse.</p>
+  <button type="button" id="cartclose">Weiter aussuchen</button>
+</form></dialog>
 <form id="find" role="search"><input id="nr" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="Nummer suchen (0–58)" aria-label="Gericht nach Nummer suchen"><button>Zeigen</button></form>
 <nav id="tabs" role="tablist" aria-label="Kategorien"></nav>
 <div id="ring">
@@ -142,7 +163,7 @@ details{margin-top:18px}summary{cursor:pointer;text-decoration:underline}details
     <p>Preise im Restaurant, Flaschen und Dosen zzgl. Pfand (außer wo „inkl. Pfand“ steht). Fragen zu Allergenen beantwortet unser Team.</p>
     <details id="impressum"><summary>Impressum und Datenschutz</summary>
       <p><b>Impressum (Angaben gemäß § 5 DDG)</b><br>5 Big 5 Burger &amp; More<br>Vertreten durch: Mohammad Anas Shamot<br>Ebertystraße 6, 10249 Berlin<br>Telefon: <a href="tel:+493042018044">030 42018044</a><br>E-Mail: <a href="mailto:anasshamoot63@gmail.com">anasshamoot63@gmail.com</a><br>USt-IdNr.: DE 337352965</p>
-      <p><b>Datenschutz</b><br>Diese Seite setzt keine Cookies, nutzt kein Tracking und hat keine Formulare. Sie wird über GitHub Pages (GitHub, Inc., USA) ausgeliefert; dabei verarbeitet GitHub technisch notwendige Daten wie Ihre IP-Adresse (Art. 6 Abs. 1 f DSGVO). Näheres in der Datenschutzerklärung von GitHub. Verantwortlich ist der oben genannte Betrieb.</p>
+      <p><b>Datenschutz</b><br>Diese Seite setzt keine Cookies und nutzt kein Tracking. Eine Bestellung bleibt in deinem Browser, bis du sie selbst per WhatsApp (WhatsApp Ireland Ltd.) an uns sendest; dann verarbeiten wir sie samt Telefonnummer, Name oder Tischnummer, um sie auszuführen (Art. 6 Abs. 1 b DSGVO). Sie wird über GitHub Pages (GitHub, Inc., USA) ausgeliefert; dabei verarbeitet GitHub technisch notwendige Daten wie Ihre IP-Adresse (Art. 6 Abs. 1 f DSGVO). Näheres in der Datenschutzerklärung von GitHub. Verantwortlich ist der oben genannte Betrieb.</p>
     </details>
   </footer>
 </main>
@@ -223,6 +244,7 @@ function show(){
   $('#info').innerHTML=`<h2>${it.n?`<b>${it.n}.</b> `:''}${it.name}</h2><p class="ds">${it.desc}</p>
     <div class="tags">${it.prices.map((p,k)=>`<span class="tag">${it.units?`<small>${it.units[k]}</small>`:''}${euro(p)}</span>`).join('')}</div>
     ${MAINS.includes(it)?`<div class="acts"><button class="make" data-k="solo">${it.units?'Größe & Extras':'Extras wählen'}</button><button class="make" data-k="plus">Als Menü</button></div>`:''}
+    <div class="acts" style="margin-top:10px">${it.prices.map((p,k)=>`<button class="add" data-add="${k}">+ ${it.units?it.units[k]:'Bestellen'}</button>`).join('')}</div>
     <p class="al">${it.al?'Allergene: '+[...it.al].map(c=>DATA.allergens[c]).join(', '):''}${it.vg==='v'?' · vegan':''}</p>`;
   document.querySelectorAll('#list button').forEach((b,i)=>b.setAttribute('aria-current',i===front));
   $('#steam').style.opacity=/salat/i.test(it.name)?0:1;
@@ -241,7 +263,9 @@ stage.addEventListener('pointermove',e=>{if(!drag)return;drag.v=e.clientX-drag.l
 const drop=()=>{if(!drag)return;goal=Math.round(pos-Math.max(-2,Math.min(2,drag.v/18)));drag=null;run()};
 stage.addEventListener('pointerup',drop); stage.addEventListener('pointercancel',drop);
 $('#list').onclick=e=>{const b=e.target.closest('button');if(b){to(+b.dataset.i);$('#tabs').scrollIntoView({behavior:still?'auto':'smooth'})}};
-$('#info').onclick=e=>{const m=e.target.closest('.make');if(m){builder(items[front],m.dataset.k);$('#tabs').scrollIntoView()}};
+$('#info').onclick=e=>{const a=e.target.closest('.add');if(a){const it=items[front],k=+a.dataset.add;
+  addCart((it.n!=null?it.n+'. ':'')+it.name+(it.units?` (${it.units[k]})`:''),+it.prices[k]);return}
+  const m=e.target.closest('.make');if(m){builder(items[front],m.dataset.k);$('#tabs').scrollIntoView()}};
 /* Menu builder: same choices and surcharges as at the counter */
 const c=f=>`img/c-${f}.webp`;
 const FRIES=[['Pommes Frites','i39',0],['Curly Fries','i40',1],['Kartoffel Wedges','i41',1],['Süßkartoffel Pommes','i42',1],['Dukaten Chips','p_dukaten',1]];
@@ -281,7 +305,8 @@ function build(){
   const names=st.map(([key,,list])=>{const o=list[pick[key]];total+=o.add||0;return o.name+(o===meat&&two?` (${pick.g?'200 g':'100 g'})`:'')});
   pick.x.forEach(i=>{total+=EXTRAS[i][1];names.push('+ '+EXTRAS[i][0])});
   pick.o.forEach(i=>names.push(CHANGES[i]));
-  $('#sum').innerHTML=`<p>${names.join(', ')}<br><strong>Zeig das an der Kasse.</strong></p><b>${euro(total)}</b>`;
+  $('#sum').innerHTML=`<p>${names.join(', ')}<br><button class="add" id="addBuild">+ Zur Bestellung</button></p><b>${euro(total)}</b>`;
+  $('#addBuild').onclick=()=>addCart((kind==='solo'?'':kind==='15'?'Menü 15 €: ':'Menü: ')+names.join(', '),Math.round(total*100)/100);
 }
 $('#build').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -333,6 +358,29 @@ $('#find').onsubmit=e=>{
   $('#nr').value=v; open(c); to(items.findIndex(i=>i.n===+v)); $('#nr').blur(); $('#tabs').scrollIntoView();
 };
 $('#nr').oninput=e=>e.target.setCustomValidity('');
+window.goWA=u=>{location.href=u};
+const cart=[], WA='493042018044', sumCart=()=>cart.reduce((a,x)=>a+x.p,0);
+function addCart(t,p){cart.push({t,p});drawCart()}
+function drawCart(){
+  $('#cartbtn').hidden=!cart.length; $('#cartbtn').textContent=`Bestellung (${cart.length}) · ${euro(sumCart())}`;
+  $('#cartlist').innerHTML=cart.map((x,i)=>`<li><span>${x.t}</span><span>${euro(x.p)} <button type="button" data-del="${i}" aria-label="Entfernen">×</button></span></li>`).join('');
+  $('#cartsum').textContent='Summe: '+euro(sumCart());
+}
+$('#cartbtn').onclick=()=>$('#cart').showModal();
+$('#cartclose').onclick=()=>$('#cart').close();
+$('#cartlist').onclick=e=>{const b=e.target.closest('[data-del]');if(b){cart.splice(+b.dataset.del,1);drawCart();if(!cart.length)$('#cart').close()}};
+const order=$('#order').elements;
+$('#order').onchange=()=>{const here=order.wo.value==='Hier essen';order.tisch.hidden=!here;order.kunde.hidden=here};
+$('#order').oninput=()=>{order.tisch.setCustomValidity('');order.kunde.setCustomValidity('')};
+$('#order').onsubmit=e=>{
+  e.preventDefault(); if(!cart.length)return;
+  const here=order.wo.value==='Hier essen', f=here?order.tisch:order.kunde;
+  const v=f.value.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).trim();
+  f.setCustomValidity((here?/^[1-9]$/.test(v):v)?'':here?'Bitte Tischnummer 1–9 eingeben':'Bitte Namen eingeben'); if(!f.reportValidity())return;
+  const msg=['NEUE BESTELLUNG – '+(here?'HIER ESSEN, Tisch '+v:'ZUM MITNEHMEN, '+v),...cart.map(x=>`1x ${x.t} – ${euro(x.p)}`),
+    ...(order.note.value.trim()?['Wunsch: '+order.note.value.trim()]:[]),'Summe: '+euro(sumCart())+' (ggf. zzgl. Pfand)'].join('\n');
+  window.goWA('https://wa.me/'+WA+'?text='+encodeURIComponent(msg)); // not window.open: this page's open() shadows it
+};
 $('#legend').textContent='Allergene laut unserer Karte: '+Object.values(DATA.allergens).join(', ')+'.';
 addEventListener('resize',()=>{if(!$('#ring').hidden){size();draw()}});
 open(0);
