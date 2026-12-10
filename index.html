@@ -87,6 +87,11 @@ details{margin-top:18px}summary{cursor:pointer;text-decoration:underline}details
 @keyframes steam{0%{opacity:0;transform:translate(0,30%) scale(.6)}30%{opacity:.8}60%{transform:translate(14px,-40%) scale(1,1.2)}100%{opacity:0;transform:translate(-12px,-100%) scale(1.5,1.4)}}
 #intro{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none;transition:opacity .8s}
 @media(prefers-reduced-motion:reduce){#fire,#intro,#steam{display:none}}
+.kind.three{grid-template-columns:repeat(3,1fr);gap:7px}.kind.three button{font-size:21px;padding:10px 4px}.kind.three small{font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:2px solid #ffffff26;border-radius:99px;padding:8px 13px;font-size:15px}
+.chips em{font:400 17px Bebas,sans-serif;font-style:normal;color:var(--gold);margin-left:6px}
+.chips [aria-pressed=true]{border-color:var(--gold);background:var(--gold);color:var(--oven)}.chips [aria-pressed=true] em{color:var(--oven)}
 </style>
 </head>
 <body>
@@ -213,6 +218,8 @@ const PIECES=[['Hot Wings','i47'],['Chicken Nuggets','i46'],['Onion Rings','s_on
 const DRINKS=[['Coca-Cola','cola',0],['Fanta','d_fanta',0],['Sprite','d_sprite',0],['Mezzo Mix','d_mezzo',0],['fritz-kola','d_fkola',1],['fritz-kola super zero','d_fzero',1],['fritz Apfel-Kirsch-Holunder','d_fapfel',1],['fritz Zitrone','d_fzitrone',1],['fritz Ingwer-Limette','d_flimette',1],['Club-Mate','d_mate',1]];
 const PLAIN=['Coca-Cola Zero','Wasser still','Wasser mit Kohlensäure','Capri Sonne','Multivitamin'];
 const SAUCES=[['Ketchup',0],['Mayonnaise',0],['Barbecue-Dip',1],['Curry-Dip',1],['Sweet-Chili-Dip',1],['Sour Cream',1],['Honig-Senf-Dip',1],['Chili-Soße',1],['Knoblauchsoße',1.5],['Coleslaw',2.5]];
+const EXTRAS=[['Käse-Chili-Jalapeños',.99],['Halloumi',1.5],['Gouda/Chester Käse',.99],['Mozzarella',.99],['Knuspriges Hähnchen',3],['Hühnerbrust',3],['Preiselbeeren',.99],['Fleisch ca. 100 g',2],['Fleisch ca. 200 g',3],['Jalapeños',.99],['Guacamole',1],['Aubergine',1],['Zucchini',1],['Rinderspeck',1.5],['Zwiebeln',.8],['Champignons',1],['Ananas',1],['Rucola',1]];
+const CHANGES=['ohne Zwiebeln','ohne Rucola','ohne Tomaten','ohne Gurken','ohne Sauce','ohne Käse','ohne Knoblauch','mit Knoblauch'];
 const BURGERS=I['menu-tv'];
 const MAINS=[...BURGERS,...I['veggie-tv']];
 const opt=(list,img,extra)=>list.map(x=>({name:x[0],img:img?c(x[1]):null,add:extra?x[x.length-1]:0}));
@@ -220,6 +227,7 @@ const pick={};let kind='15';
 function steps(){
   const main=i=>({name:i.name,img:i.img,price:+i.prices[0],big:i.units?+i.prices[1]:null});
   const drinks=[...opt(DRINKS,true,kind!=='15'),...(kind==='15'?[]:PLAIN.map(n=>({name:n,img:null,add:0})))];
+  if(kind==='solo')return [['main','Burger oder Wrap wählen',MAINS.map(main)]];
   if(kind==='15')return [['burger','Burger wählen',BURGERS.map(main)],['fries','Pommes wählen',opt(FRIES,true,false)],['pieces','3 Stück wählen',opt(PIECES,true,false)],['drink','Getränk 0,33 l wählen',drinks]];
   return [['main','Burger oder Wrap wählen',MAINS.map(main)],['fries','Pommes wählen',opt(FRIES.slice(0,4),true,true)],['drink','Getränk wählen',drinks],['sauce','Soße zu den Pommes',opt(SAUCES.map(x=>[x[0],x[1]]),false,true)]];
 }
@@ -227,15 +235,21 @@ function build(){
   const st=steps();
   const meat=st[0][2][pick[st[0][0]]??0];
   const two=meat.big!=null;
-  $('#build').innerHTML=`<div class="kind">
+  pick.x??=new Set();pick.o??=new Set();
+  $('#build').innerHTML=`<div class="kind three">
       <button data-kind="15" aria-pressed="${kind==='15'}">Das Menü 15 €<small>Burger, Pommes, 3 Stück, Getränk</small></button>
-      <button data-kind="plus" aria-pressed="${kind!=='15'}">Menü + 5,50 €<small>Dein Burger oder Wrap, Pommes, Getränk</small></button></div>`
+      <button data-kind="solo" aria-pressed="${kind==='solo'}">Nur Burger<small>oder Wrap, ohne Menü</small></button>
+      <button data-kind="plus" aria-pressed="${kind==='plus'}">Menü + 5,50 €<small>Burger oder Wrap, Pommes, Getränk</small></button></div>`
     +st.map(([key,title,list],s)=>{pick[key]??=0;return `<h3><b>${s+1}</b>${title}</h3><div class="grid">`+list.map((o,i)=>
-      `<button class="opt" data-key="${key}" data-i="${i}" aria-pressed="${pick[key]===i}">${o.img?`<img src="${o.img}" alt="" loading="lazy">`:''}<span>${o.name}</span>${o.price!=null&&kind!=='15'?`<em>${euro(o.price+5.5)}</em>`:o.add?`<em>+ ${euro(o.add)}</em>`:''}</button>`).join('')+'</div>'
-      +(s===0&&two?`<div class="kind" style="margin-top:8px">${['100 g','200 g'].map((g,k)=>`<button data-g="${k}" aria-pressed="${(pick.g??0)===k}">${g}<small>${kind==='15'?'ohne Aufpreis':euro((k?meat.big:meat.price)+5.5)}</small></button>`).join('')}</div>`:'')}).join('')
+      `<button class="opt" data-key="${key}" data-i="${i}" aria-pressed="${pick[key]===i}">${o.img?`<img src="${o.img}" alt="" loading="lazy">`:''}<span>${o.name}</span>${o.price!=null&&kind!=='15'?`<em>${euro(o.price+(kind==='plus'?5.5:0))}</em>`:o.add?`<em>+ ${euro(o.add)}</em>`:''}</button>`).join('')+'</div>'
+      +(s===0&&two?`<div class="kind" style="margin-top:8px">${['100 g','200 g'].map((g,k)=>`<button data-g="${k}" aria-pressed="${(pick.g??0)===k}">${g}<small>${kind==='15'?'ohne Aufpreis':euro((k?meat.big:meat.price)+(kind==='plus'?5.5:0))}</small></button>`).join('')}</div>`:'')}).join('')
+    +`<h3><b>+</b>Extras dazu</h3><div class="chips">${EXTRAS.map(([a,p],i)=>`<button data-x="${i}" aria-pressed="${pick.x.has(i)}">${a}<em>+ ${euro(p)}</em></button>`).join('')}</div>
+    <h3><b>−</b>Ändern</h3><div class="chips">${CHANGES.map((a,i)=>`<button data-o="${i}" aria-pressed="${pick.o.has(i)}">${a}</button>`).join('')}</div>`
     +'<div id="sum" aria-live="polite"></div>';
-  let total=kind==='15'?15:5.5+(two&&pick.g?meat.big:meat.price);
+  let total=kind==='15'?15:(kind==='plus'?5.5:0)+(two&&pick.g?meat.big:meat.price);
   const names=st.map(([key,,list])=>{const o=list[pick[key]];total+=o.add||0;return o.name+(o===meat&&two?` (${pick.g?'200 g':'100 g'})`:'')});
+  pick.x.forEach(i=>{total+=EXTRAS[i][1];names.push('+ '+EXTRAS[i][0])});
+  pick.o.forEach(i=>names.push(CHANGES[i]));
   $('#sum').innerHTML=`<p>${names.join(', ')}<br><strong>Zeig das an der Kasse.</strong></p><b>${euro(total)}</b>`;
 }
 $('#build').onclick=e=>{
@@ -243,6 +257,7 @@ $('#build').onclick=e=>{
   const y=scrollY;
   if(b.dataset.kind){kind=b.dataset.kind;for(const k in pick)delete pick[k]}
   else if(b.dataset.g)pick.g=+b.dataset.g;
+  else if(b.dataset.x||b.dataset.o){const set=b.dataset.x?pick.x:pick.o,i=+(b.dataset.x??b.dataset.o);set.delete(i)||set.add(i)}
   else pick[b.dataset.key]=+b.dataset.i;
   build();scrollTo(0,y);
 };
