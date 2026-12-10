@@ -90,6 +90,10 @@ details{margin-top:18px}summary{cursor:pointer;text-decoration:underline}details
 #sum{position:sticky;bottom:0;z-index:45;margin:22px -14px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bone);color:var(--oven);display:flex;gap:12px;align-items:center;justify-content:space-between;border-radius:18px 18px 0 0}
 #sum p{font-size:14px;line-height:1.35}#sum b{font:400 38px/1 Bebas,sans-serif;white-space:nowrap}
 .make{margin-top:12px;border:2px solid var(--gold);color:var(--gold);border-radius:99px;font:400 22px Bebas,sans-serif;padding:7px 18px 5px}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#find{display:flex;gap:8px;justify-content:center;padding:4px 16px 0}
+#find input{width:14rem;max-width:60vw;font:500 16px Barlow,sans-serif;color:var(--bone);background:var(--oven);border:1px solid var(--gold);border-radius:99px;padding:9px 16px;text-align:center}
+#find button{font:400 21px Bebas,sans-serif;background:var(--gold);color:var(--oven);border-radius:99px;padding:6px 18px 4px}
 /* flames and steam */
 #fire{position:absolute;left:0;bottom:0;width:100%;height:55%;-webkit-mask-image:linear-gradient(#0000,#000 55%);mask-image:linear-gradient(#0000,#000 55%);pointer-events:none;mix-blend-mode:screen}
 #steam{position:absolute;left:50%;top:calc(68% - var(--w)*1.12);width:calc(var(--w)*.7);height:calc(var(--w)*.7);margin-left:calc(var(--w)*-.35);z-index:35;pointer-events:none;transition:opacity .4s}
@@ -111,6 +115,7 @@ details{margin-top:18px}summary{cursor:pointer;text-decoration:underline}details
 </header>
 <a class="deal" href="tel:+493042018044"><b>Zum Abholen bestellen</b><u>Anrufen: 030 42018044</u></a>
 <a class="rate" href="https://search.google.com/local/writereview?placeid=ChIJIRm57SZPqEcRGMvm2ryOAMI" target="_blank" rel="noopener"><b>★★★★★</b> Bewerte uns auf Google</a>
+<form id="find" role="search"><input id="nr" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="Nummer suchen (0–58)" aria-label="Gericht nach Nummer suchen"><button>Zeigen</button></form>
 <nav id="tabs" role="tablist" aria-label="Kategorien"></nav>
 <div id="ring">
   <div id="stage" role="group" aria-label="Drehteller, zum Drehen wischen">
@@ -156,11 +161,11 @@ const SIP=[['Coca-Cola','c-cola',2.5],['Coca-Cola Zero','k-coca_cola_zero',2.5],
 const CATS=[
   ['Burger',byN('menu-tv',0,8)],
   ['Chicken Burger',byN('menu-tv',9,14)],
-  ['Fried Chicken',I['fried-tv']],
   ['Veggie & Vegan',byN('veggie-tv',15,24)],
   ['Wraps',byN('veggie-tv',25,32)],
   ['Salate & Hot Dogs',byN('snack-tv',33,38)],
   ['Beilagen',byN('snack-tv',39,49)],
+  ['Fried Chicken',I['fried-tv']],
   ['Getränke & Saucen',SIP],
 ];
 // [group, [name, price]] - same as the register (Kasse)
@@ -217,7 +222,7 @@ function show(){
   const it=items[front];
   $('#info').innerHTML=`<h2>${it.n?`<b>${it.n}.</b> `:''}${it.name}</h2><p class="ds">${it.desc}</p>
     <div class="tags">${it.prices.map((p,k)=>`<span class="tag">${it.units?`<small>${it.units[k]}</small>`:''}${euro(p)}</span>`).join('')}</div>
-    ${MAINS.includes(it)?'<button class="make">Als Menü wählen</button>':''}
+    ${MAINS.includes(it)?`<div class="acts"><button class="make" data-k="solo">${it.units?'Größe & Extras':'Extras wählen'}</button><button class="make" data-k="plus">Als Menü</button></div>`:''}
     <p class="al">${it.al?'Allergene: '+[...it.al].map(c=>DATA.allergens[c]).join(', '):''}${it.vg==='v'?' · vegan':''}</p>`;
   document.querySelectorAll('#list button').forEach((b,i)=>b.setAttribute('aria-current',i===front));
   $('#steam').style.opacity=/salat/i.test(it.name)?0:1;
@@ -236,7 +241,7 @@ stage.addEventListener('pointermove',e=>{if(!drag)return;drag.v=e.clientX-drag.l
 const drop=()=>{if(!drag)return;goal=Math.round(pos-Math.max(-2,Math.min(2,drag.v/18)));drag=null;run()};
 stage.addEventListener('pointerup',drop); stage.addEventListener('pointercancel',drop);
 $('#list').onclick=e=>{const b=e.target.closest('button');if(b){to(+b.dataset.i);$('#tabs').scrollIntoView({behavior:still?'auto':'smooth'})}};
-$('#info').onclick=e=>{if(e.target.closest('.make')){builder(items[front]);$('#tabs').scrollIntoView()}};
+$('#info').onclick=e=>{const m=e.target.closest('.make');if(m){builder(items[front],m.dataset.k);$('#tabs').scrollIntoView()}};
 /* Menu builder: same choices and surcharges as at the counter */
 const c=f=>`img/c-${f}.webp`;
 const FRIES=[['Pommes Frites','i39',0],['Curly Fries','i40',1],['Kartoffel Wedges','i41',1],['Süßkartoffel Pommes','i42',1],['Dukaten Chips','p_dukaten',1]];
@@ -251,7 +256,7 @@ const MAINS=[...BURGERS,...I['veggie-tv']];
 const opt=(list,img,extra)=>list.map(x=>({name:x[0],img:img?c(x[1]):null,add:extra?x[x.length-1]:0}));
 const pick={};let kind='15';
 function steps(){
-  const main=i=>({name:i.name,img:i.img,price:+i.prices[0],big:i.units?+i.prices[1]:null});
+  const main=i=>({n:i.n,name:i.name,img:i.img,price:+i.prices[0],big:i.units?+i.prices[1]:null});
   const drinks=[...opt(DRINKS,true,kind!=='15'),...(kind==='15'?[]:PLAIN.map(n=>({name:n,img:null,add:0})))];
   if(kind==='solo')return [['main','Burger oder Wrap wählen',MAINS.map(main)]];
   if(kind==='15')return [['burger','Burger wählen',BURGERS.map(main)],['fries','Pommes wählen',opt(FRIES,true,false)],['pieces','3 Stück wählen',opt(PIECES,true,false)],['drink','Getränk 0,33 l wählen',drinks]];
@@ -266,9 +271,9 @@ function build(){
       <button data-kind="15" aria-pressed="${kind==='15'}">Das Menü 15 €<small>Burger, Pommes, 3 Stück, Getränk</small></button>
       <button data-kind="solo" aria-pressed="${kind==='solo'}">Nur Burger<small>oder Wrap, ohne Menü</small></button>
       <button data-kind="plus" aria-pressed="${kind==='plus'}">Menü + 5,50 €<small>Burger oder Wrap, Pommes, Getränk</small></button></div>`
-    +st.map(([key,title,list],s)=>{pick[key]??=0;return `<h3><b>${s+1}</b>${title}</h3><div class="grid">`+list.map((o,i)=>
-      `<button class="opt" data-key="${key}" data-i="${i}" aria-pressed="${pick[key]===i}">${o.img?`<img src="${o.img}" alt="" loading="lazy">`:''}<span>${o.name}</span>${o.price!=null&&kind!=='15'?`<em>${euro(o.price+(kind==='plus'?5.5:0))}</em>`:o.add?`<em>+ ${euro(o.add)}</em>`:''}</button>`).join('')+'</div>'
-      +(s===0&&two?`<div class="kind" style="margin-top:8px">${['100 g','200 g'].map((g,k)=>`<button data-g="${k}" aria-pressed="${(pick.g??0)===k}">${g}<small>${kind==='15'?'ohne Aufpreis':euro((k?meat.big:meat.price)+(kind==='plus'?5.5:0))}</small></button>`).join('')}</div>`:'')}).join('')
+    +st.map(([key,title,list],s)=>{pick[key]??=0;return `<h3><b>${s+1}</b>${title}</h3>`+(s===0&&two?`<div class="kind" style="margin-bottom:8px">${['100 g','200 g'].map((g,k)=>`<button data-g="${k}" aria-pressed="${(pick.g??0)===k}">${g}<small>${kind==='15'?'ohne Aufpreis':euro((k?meat.big:meat.price)+(kind==='plus'?5.5:0))}</small></button>`).join('')}</div>`:'')+`<div class="grid">`+list.map((o,i)=>s===0&&pick.only&&pick[key]!==i?'':
+      `<button class="opt" data-key="${key}" data-i="${i}" aria-pressed="${pick[key]===i}">${o.img?`<img src="${o.img}" alt="" loading="lazy">`:''}<span>${o.n!=null?o.n+'. ':''}${o.name}</span>${o.price!=null&&kind!=='15'?`<em>${euro(o.price+(kind==='plus'?5.5:0))}</em>`:o.add?`<em>+ ${euro(o.add)}</em>`:''}</button>`).join('')+'</div>'+(s===0&&pick.only?'<button class="make" data-all>Anderen wählen</button>':'')
+      }).join('')
     +`<h3><b>+</b>Extras dazu</h3><div class="chips">${EXTRAS.map(([a,p],i)=>`<button data-x="${i}" aria-pressed="${pick.x.has(i)}">${a}<em>+ ${euro(p)}</em></button>`).join('')}</div>
     <h3><b>−</b>Ändern</h3><div class="chips">${CHANGES.map((a,i)=>`<button data-o="${i}" aria-pressed="${pick.o.has(i)}">${a}</button>`).join('')}</div>`
     +'<div id="sum" aria-live="polite"></div>';
@@ -281,16 +286,17 @@ function build(){
 $('#build').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   const y=scrollY;
-  if(b.dataset.kind){kind=b.dataset.kind;for(const k in pick)delete pick[k]}
+  if(b.dataset.all!=null)delete pick.only;
+  else if(b.dataset.kind){kind=b.dataset.kind;for(const k in pick)delete pick[k]}
   else if(b.dataset.g)pick.g=+b.dataset.g;
   else if(b.dataset.x||b.dataset.o){const set=b.dataset.x?pick.x:pick.o,i=+(b.dataset.x??b.dataset.o);set.delete(i)||set.add(i)}
   else pick[b.dataset.key]=+b.dataset.i;
   build();scrollTo(0,y);
 };
-function builder(main){
+function builder(main,k){
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.classList.contains('mk')));
   $('#ring').hidden=true;$('#list').innerHTML='';$('#build').hidden=false;
-  if(main){kind='plus';for(const k in pick)delete pick[k];pick.main=MAINS.findIndex(m=>m.n===main.n)}
+  if(main){kind=k;for(const x in pick)delete pick[x];pick.main=MAINS.findIndex(m=>m.n===main.n);pick.only=true}
   build();
 }
 /* flames: glowing particles on a small canvas, scaled up by CSS */
@@ -321,6 +327,12 @@ if(!still){
 }
 $('#tabs').innerHTML='<button role="tab" class="mk">Menü zusammenstellen</button>'+CATS.map((c,i)=>`<button role="tab" data-c="${i}">${c[0]}</button>`).join('');
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)b.classList.contains('mk')?builder():open(+b.dataset.c)};
+$('#find').onsubmit=e=>{
+  e.preventDefault(); const v=$('#nr').value.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).trim(), c=CATS.findIndex(x=>x[1].some(i=>v!==''&&i.n===+v));
+  $('#nr').setCustomValidity(c<0?'Diese Nummer gibt es nicht':''); if(c<0){$('#nr').reportValidity();return}
+  $('#nr').value=v; open(c); to(items.findIndex(i=>i.n===+v)); $('#nr').blur(); $('#tabs').scrollIntoView();
+};
+$('#nr').oninput=e=>e.target.setCustomValidity('');
 $('#legend').textContent='Allergene laut unserer Karte: '+Object.values(DATA.allergens).join(', ')+'.';
 addEventListener('resize',()=>{if(!$('#ring').hidden){size();draw()}});
 open(0);
