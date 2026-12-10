@@ -62,6 +62,24 @@ footer{font-size:14px;color:var(--ash);text-align:center;margin-top:30px}
 footer .order{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0 18px}
 footer .order a{color:var(--bone);text-decoration:none;font:400 22px Bebas,sans-serif;padding:8px 18px 5px;border:1px solid #ffffff3d;border-radius:99px}
 details{margin-top:18px}summary{cursor:pointer;text-decoration:underline}details p{margin-top:10px}details a{color:var(--bone)}
+/* Menu builder */
+#tabs button.mk{border-color:var(--gold);color:var(--gold)}
+#tabs button.mk[aria-selected=true]{background:var(--gold);color:var(--oven)}
+#build{max-width:44rem;margin:0 auto;padding:4px 14px 0}
+.kind{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kind button{border:2px solid #ffffff26;border-radius:16px;padding:12px 8px;font:400 26px/1 Bebas,sans-serif}
+.kind small{display:block;font:500 13px/1.3 Barlow,sans-serif;color:var(--ash);margin-top:5px}
+.kind [aria-pressed=true]{border-color:var(--gold);background:var(--oven)}
+#build h3{font:400 28px Bebas,sans-serif;margin:24px 0 8px}#build h3 b{color:var(--red);font-weight:400;margin-right:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.opt{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;border:2px solid #ffffff1c;border-radius:16px;padding:8px 4px;background:radial-gradient(circle at 50% 35%,#4a120d,#1d0b0a 75%);font-size:14px;line-height:1.2;text-align:center}
+.opt img{width:100%;height:76px;margin-bottom:6px;object-fit:contain;filter:drop-shadow(0 8px 6px #000a);transition:transform .25s}
+.opt em{font:400 17px Bebas,sans-serif;font-style:normal;color:var(--gold);margin-top:2px}
+.opt[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.opt[aria-pressed=true] img{transform:scale(1.12)}
+#sum{position:sticky;bottom:0;z-index:45;margin:22px -14px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bone);color:var(--oven);display:flex;gap:12px;align-items:center;justify-content:space-between;border-radius:18px 18px 0 0}
+#sum p{font-size:14px;line-height:1.35}#sum b{font:400 38px/1 Bebas,sans-serif;white-space:nowrap}
+.make{margin-top:12px;border:2px solid var(--gold);color:var(--gold);border-radius:99px;font:400 22px Bebas,sans-serif;padding:7px 18px 5px}
 </style>
 </head>
 <body>
@@ -78,12 +96,9 @@ details{margin-top:18px}summary{cursor:pointer;text-decoration:underline}details
   </div>
   <div id="info" aria-live="polite"></div>
 </div>
+<section id="build" hidden aria-label="Menü zusammenstellen"></section>
 <main>
   <ul id="list"></ul>
-  <section class="menu15">
-    <h2>Das Menü <span>15 €</span></h2>
-    <p>Burger nach Wahl (Nr. 0–14), Pommes nach Wahl, 3 Stück nach Wahl und ein Getränk 0,33 l.</p>
-  </section>
   <footer>
     <p>Von zu Hause bestellen (dort gelten eigene Preise):</p>
     <p class="order">
@@ -126,7 +141,8 @@ let items=[],dishes=[],pos=0,goal=0,front=-1,drag=null,raf=0;
 const n=()=>items.length, mod=i=>((i%n())+n())%n();
 
 function open(c){
-  document.querySelectorAll('#tabs button').forEach((b,i)=>b.setAttribute('aria-selected',i===c));
+  $('#build').hidden=true;
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.c===c));
   const list=$('#list'); items=CATS[c][1]||[];
   $('#ring').hidden=!items.length;
   dishes.forEach(d=>d.remove()); dishes=[]; front=-1;
@@ -161,6 +177,7 @@ function show(){
   const it=items[front];
   $('#info').innerHTML=`<h2><b>${it.n}.</b> ${it.name}</h2><p class="ds">${it.desc}</p>
     <div class="tags">${it.prices.map((p,k)=>`<span class="tag">${it.units?`<small>${it.units[k]}</small>`:''}${euro(p)}</span>`).join('')}</div>
+    ${MAINS.includes(it)?'<button class="make">Als Menü wählen</button>':''}
     <p class="al">${it.al?'Allergene: '+[...it.al].map(c=>DATA.allergens[c]).join(', '):''}${it.vg==='v'?' · vegan':''}</p>`;
   document.querySelectorAll('#list button').forEach((b,i)=>b.setAttribute('aria-current',i===front));
 }
@@ -178,10 +195,57 @@ stage.addEventListener('pointermove',e=>{if(!drag)return;drag.v=e.clientX-drag.l
 const drop=()=>{if(!drag)return;goal=Math.round(pos-Math.max(-2,Math.min(2,drag.v/18)));drag=null;run()};
 stage.addEventListener('pointerup',drop); stage.addEventListener('pointercancel',drop);
 $('#list').onclick=e=>{const b=e.target.closest('button');if(b){to(+b.dataset.i);$('#tabs').scrollIntoView({behavior:still?'auto':'smooth'})}};
-$('#tabs').innerHTML=CATS.map((c,i)=>`<button role="tab" data-c="${i}">${c[0]}</button>`).join('');
-$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)open(+b.dataset.c)};
+$('#info').onclick=e=>{if(e.target.closest('.make')){builder(items[front]);$('#tabs').scrollIntoView()}};
+/* Menu builder: same choices and surcharges as at the counter */
+const c=f=>`img/c-${f}.webp`;
+const FRIES=[['Pommes Frites','i39',0],['Curly Fries','i40',1],['Kartoffel Wedges','i41',1],['Süßkartoffel Pommes','i42',1],['Dukaten Chips','p_dukaten',1]];
+const PIECES=[['Hot Wings','i47'],['Chicken Nuggets','i46'],['Onion Rings','s_onion'],['Mozzarella Sticks','i48'],['Chili Cheese Nuggets','i49'],['Falafel','s_falafel']];
+const DRINKS=[['Coca-Cola','cola',0],['Fanta','d_fanta',0],['Sprite','d_sprite',0],['Mezzo Mix','d_mezzo',0],['fritz-kola','d_fkola',1],['fritz-kola super zero','d_fzero',1],['fritz Apfel-Kirsch-Holunder','d_fapfel',1],['fritz Zitrone','d_fzitrone',1],['fritz Ingwer-Limette','d_flimette',1],['Club-Mate','d_mate',1]];
+const PLAIN=['Coca-Cola Zero','Wasser still','Wasser mit Kohlensäure','Capri Sonne','Multivitamin'];
+const SAUCES=[['Ketchup',0],['Mayonnaise',0],['Barbecue-Dip',1],['Curry-Dip',1],['Sweet-Chili-Dip',1],['Sour Cream',1],['Honig-Senf-Dip',1],['Chili-Soße',1],['Knoblauchsoße',1.5],['Coleslaw',2.5]];
+const BURGERS=I['menu-tv'];
+const MAINS=[...BURGERS,...I['veggie-tv']];
+const opt=(list,img,extra)=>list.map(x=>({name:x[0],img:img?c(x[1]):null,add:extra?x[x.length-1]:0}));
+const pick={};let kind='15';
+function steps(){
+  const main=i=>({name:i.name,img:i.img,price:+i.prices[0],big:i.units?+i.prices[1]:null});
+  const drinks=[...opt(DRINKS,true,kind!=='15'),...(kind==='15'?[]:PLAIN.map(n=>({name:n,img:null,add:0})))];
+  if(kind==='15')return [['burger','Burger wählen',BURGERS.map(main)],['fries','Pommes wählen',opt(FRIES,true,false)],['pieces','3 Stück wählen',opt(PIECES,true,false)],['drink','Getränk 0,33 l wählen',drinks]];
+  return [['main','Burger oder Wrap wählen',MAINS.map(main)],['fries','Pommes wählen',opt(FRIES.slice(0,4),true,true)],['drink','Getränk wählen',drinks],['sauce','Soße zu den Pommes',opt(SAUCES.map(x=>[x[0],x[1]]),false,true)]];
+}
+function build(){
+  const st=steps();
+  const meat=st[0][2][pick[st[0][0]]??0];
+  const two=meat.big!=null;
+  $('#build').innerHTML=`<div class="kind">
+      <button data-kind="15" aria-pressed="${kind==='15'}">Das Menü 15 €<small>Burger, Pommes, 3 Stück, Getränk</small></button>
+      <button data-kind="plus" aria-pressed="${kind!=='15'}">Menü + 5,50 €<small>Dein Burger oder Wrap, Pommes, Getränk</small></button></div>`
+    +st.map(([key,title,list],s)=>{pick[key]??=0;return `<h3><b>${s+1}</b>${title}</h3><div class="grid">`+list.map((o,i)=>
+      `<button class="opt" data-key="${key}" data-i="${i}" aria-pressed="${pick[key]===i}">${o.img?`<img src="${o.img}" alt="" loading="lazy">`:''}<span>${o.name}</span>${o.price!=null&&kind!=='15'?`<em>${euro(o.price+5.5)}</em>`:o.add?`<em>+ ${euro(o.add)}</em>`:''}</button>`).join('')+'</div>'
+      +(s===0&&two?`<div class="kind" style="margin-top:8px">${['100 g','200 g'].map((g,k)=>`<button data-g="${k}" aria-pressed="${(pick.g??0)===k}">${g}<small>${kind==='15'?'ohne Aufpreis':euro((k?meat.big:meat.price)+5.5)}</small></button>`).join('')}</div>`:'')}).join('')
+    +'<div id="sum" aria-live="polite"></div>';
+  let total=kind==='15'?15:5.5+(two&&pick.g?meat.big:meat.price);
+  const names=st.map(([key,,list])=>{const o=list[pick[key]];total+=o.add||0;return o.name+(o===meat&&two?` (${pick.g?'200 g':'100 g'})`:'')});
+  $('#sum').innerHTML=`<p>${names.join(', ')}<br><strong>Zeig das an der Kasse.</strong></p><b>${euro(total)}</b>`;
+}
+$('#build').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const y=scrollY;
+  if(b.dataset.kind){kind=b.dataset.kind;for(const k in pick)delete pick[k]}
+  else if(b.dataset.g)pick.g=+b.dataset.g;
+  else pick[b.dataset.key]=+b.dataset.i;
+  build();scrollTo(0,y);
+};
+function builder(main){
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.classList.contains('mk')));
+  $('#ring').hidden=true;$('#list').innerHTML='';$('#build').hidden=false;
+  if(main){kind='plus';for(const k in pick)delete pick[k];pick.main=MAINS.findIndex(m=>m.n===main.n)}
+  build();
+}
+$('#tabs').innerHTML='<button role="tab" class="mk">Menü zusammenstellen</button>'+CATS.map((c,i)=>`<button role="tab" data-c="${i}">${c[0]}</button>`).join('');
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)b.classList.contains('mk')?builder():open(+b.dataset.c)};
 $('#legend').textContent='Allergene laut unserer Karte: '+Object.values(DATA.allergens).join(', ')+'.';
-addEventListener('resize',()=>{size();draw()});
+addEventListener('resize',()=>{if(!$('#ring').hidden){size();draw()}});
 open(0);
 </script>
 </body>
